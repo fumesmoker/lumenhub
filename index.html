@@ -26,12 +26,11 @@
     padding: max(40px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(32px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left)); }
 
   /* Light beams through haze (made with Gemini), breathing slowly. */
-  body::before { content: ''; position: fixed; inset: -4%; z-index: -2; pointer-events: none;
+  body::before { content: ''; position: fixed; inset: 0; z-index: -2; pointer-events: none;
     background: linear-gradient(180deg, rgba(5,5,5,0) 0%, rgba(5,5,5,.35) 70%, #050505 100%), url("bg.jpg") right top / cover no-repeat;
-    animation: beams 14s ease-in-out infinite alternate; }
-  @keyframes beams { from { opacity: .75; transform: scale(1) translate3d(0,0,0); } to { opacity: 1; transform: scale(1.04) translate3d(-1%,1%,0); } }
+ }
   /* Film grain over everything. */
-  body::after { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .07; mix-blend-mode: screen;
+  body::after { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .05;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
 
   .layout { max-width: 1360px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) 470px; gap: 40px; align-items: start; }
@@ -41,8 +40,7 @@
   /* ---- GitHub profile panel ---- */
   aside { position: sticky; top: 24px; max-height: calc(100vh - 48px); display: flex; flex-direction: column; min-width: 0;
     border-radius: 20px; border: 1px solid var(--line); overflow: hidden;
-    background: linear-gradient(180deg, rgba(255,255,255,.06) 0%, rgba(255,255,255,.015) 220px), rgba(9,9,9,.72);
-    -webkit-backdrop-filter: blur(18px) saturate(1.1); backdrop-filter: blur(18px) saturate(1.1);
+    background: linear-gradient(180deg, rgba(255,255,255,.06) 0%, rgba(255,255,255,.015) 220px), rgba(9,9,9,.86);
     box-shadow: 0 30px 60px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.06); }
   .gh-head { display: flex; align-items: center; gap: 14px; padding: 20px 22px; border-bottom: 1px solid var(--line);
     background: radial-gradient(140% 120% at 0% 0%, rgba(255,255,255,.08), transparent 60%); }
@@ -130,8 +128,7 @@
 
   .tile { position: relative; display: flex; flex-direction: column; gap: 18px; padding: 20px; min-height: 168px;
     border-radius: 18px; color: inherit; text-decoration: none; overflow: hidden; isolation: isolate;
-    background: linear-gradient(180deg, rgba(255,255,255,.055) 0%, rgba(255,255,255,.015) 100%), rgba(11,11,11,.7);
-    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    background: linear-gradient(180deg, rgba(255,255,255,.055) 0%, rgba(255,255,255,.015) 100%), rgba(11,11,11,.78);
     border: 1px solid var(--line);
     transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
     animation: rise .6s cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(var(--i, 0) * 70ms + 80ms); }
@@ -163,7 +160,7 @@
   .status.wait i { animation: pulse 1.2s ease-in-out infinite; background: #777; }
   .status.up { color: #e6e6e6; }
   .status.up i { background: #fff; box-shadow: 0 0 0 3px rgba(255,255,255,.12), 0 0 10px rgba(255,255,255,.6); animation: glow 2.8s ease-in-out infinite; }
-  @keyframes glow { 50% { box-shadow: 0 0 0 5px rgba(255,255,255,.05), 0 0 16px rgba(255,255,255,.85); } }
+  @keyframes glow { 50% { opacity: .55; } }
   .status.down { color: var(--down); }
   .status.down i { background: transparent; border: 1.5px solid #6b6b6b; }
   @keyframes pulse { 50% { opacity: .3; } }

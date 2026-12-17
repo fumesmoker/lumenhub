@@ -20,23 +20,19 @@
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html { background: var(--bg); }
-  body { margin: 0; min-height: 100vh; color: var(--fg); background: var(--bg);
+  body { margin: 0; min-height: 100vh; color: var(--fg); background: transparent;
     font: 15px/1.45 "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
     padding: max(40px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(32px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left)); }
 
-  /* Soft white light from the top, fading to black. */
-  body::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-    background:
-      radial-gradient(120% 70% at 50% -20%, rgba(255,255,255,.13), transparent 60%),
-      radial-gradient(60% 50% at 100% 0%, rgba(255,255,255,.05), transparent 70%),
-      radial-gradient(70% 60% at 0% 100%, rgba(255,255,255,.04), transparent 70%),
-      linear-gradient(180deg, #0d0d0d 0%, #050505 55%); }
-  /* A faint grid, fading out towards the bottom. */
-  body::after { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .5;
-    background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
-    background-size: 44px 44px;
-    -webkit-mask-image: radial-gradient(90% 60% at 50% 0%, #000 30%, transparent 75%); mask-image: radial-gradient(90% 60% at 50% 0%, #000 30%, transparent 75%); }
+  /* Light beams through haze (made with Gemini), breathing slowly. */
+  body::before { content: ''; position: fixed; inset: -4%; z-index: -2; pointer-events: none;
+    background: linear-gradient(180deg, rgba(5,5,5,0) 0%, rgba(5,5,5,.35) 70%, #050505 100%), url("bg.jpg") right top / cover no-repeat;
+    animation: beams 14s ease-in-out infinite alternate; }
+  @keyframes beams { from { opacity: .75; transform: scale(1) translate3d(0,0,0); } to { opacity: 1; transform: scale(1.04) translate3d(-1%,1%,0); } }
+  /* Film grain over everything. */
+  body::after { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .07; mix-blend-mode: screen;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
 
   .layout { max-width: 1360px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) 470px; gap: 40px; align-items: start; }
   main { min-width: 0; }
@@ -45,7 +41,8 @@
   /* ---- GitHub profile panel ---- */
   aside { position: sticky; top: 24px; max-height: calc(100vh - 48px); display: flex; flex-direction: column; min-width: 0;
     border-radius: 20px; border: 1px solid var(--line); overflow: hidden;
-    background: linear-gradient(180deg, rgba(255,255,255,.06) 0%, rgba(255,255,255,.015) 220px), #090909;
+    background: linear-gradient(180deg, rgba(255,255,255,.06) 0%, rgba(255,255,255,.015) 220px), rgba(9,9,9,.72);
+    -webkit-backdrop-filter: blur(18px) saturate(1.1); backdrop-filter: blur(18px) saturate(1.1);
     box-shadow: 0 30px 60px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.06); }
   .gh-head { display: flex; align-items: center; gap: 14px; padding: 20px 22px; border-bottom: 1px solid var(--line);
     background: radial-gradient(140% 120% at 0% 0%, rgba(255,255,255,.08), transparent 60%); }
@@ -104,8 +101,11 @@
   header { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; flex-wrap: wrap; margin: 0 2px 40px; }
   .brand { display: flex; align-items: center; gap: 14px; }
   .mark { width: 46px; height: 46px; border-radius: 13px; display: grid; place-items: center; flex: none;
-    background: linear-gradient(145deg, #ffffff 0%, #9a9a9a 100%); color: #050505;
-    box-shadow: 0 0 0 1px rgba(255,255,255,.25) inset, 0 10px 30px rgba(255,255,255,.08); }
+    background: radial-gradient(120% 120% at 30% 20%, #2a2a2a, #0a0a0a 70%); color: #f5f5f5;
+    border: 1px solid rgba(255,255,255,.16);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 0 28px rgba(255,255,255,.08); }
+  .mark svg { filter: drop-shadow(0 0 6px rgba(255,255,255,.55)); }
+  .sub b { color: #cfcfcf; font-weight: 500; }
   h1 { margin: 0; font-size: 30px; font-weight: 700; letter-spacing: -.035em; line-height: 1;
     background: linear-gradient(180deg, #ffffff 0%, #a8a8a8 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
   .sub { margin-top: 6px; color: var(--mute); font-size: 13px; }
@@ -130,9 +130,17 @@
 
   .tile { position: relative; display: flex; flex-direction: column; gap: 18px; padding: 20px; min-height: 168px;
     border-radius: 18px; color: inherit; text-decoration: none; overflow: hidden; isolation: isolate;
-    background: linear-gradient(180deg, rgba(255,255,255,.055) 0%, rgba(255,255,255,.015) 100%), #0b0b0b;
+    background: linear-gradient(180deg, rgba(255,255,255,.055) 0%, rgba(255,255,255,.015) 100%), rgba(11,11,11,.7);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
     border: 1px solid var(--line);
-    transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease; }
+    transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+    animation: rise .6s cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(var(--i, 0) * 70ms + 80ms); }
+  .tile::after { content: ''; position: absolute; left: 18px; right: 18px; top: 0; height: 1px; opacity: .5; transition: opacity .25s;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,.45), transparent); }
+  a.tile:hover::after { opacity: 1; }
+  @keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+  header, .summary, aside { animation: rise .7s cubic-bezier(.2,.7,.2,1) both; }
+  aside { animation-delay: .15s; }
   /* Light that follows the pointer. */
   .tile::before { content: ''; position: absolute; inset: 0; z-index: -1; opacity: 0; transition: opacity .25s;
     background: radial-gradient(380px circle at var(--x, 50%) var(--y, 0%), rgba(255,255,255,.09), transparent 45%); }
@@ -146,13 +154,16 @@
     background: linear-gradient(145deg, #2a2a2a, #121212); border: 1px solid rgba(255,255,255,.1);
     box-shadow: inset 0 1px 0 rgba(255,255,255,.08); }
   .ico svg { width: 20px; height: 20px; }
+  .ico.pic { background: none; border: 0; box-shadow: 0 0 0 1px rgba(255,255,255,.14), 0 8px 22px rgba(0,0,0,.6), 0 0 22px rgba(255,255,255,.05); border-radius: 50%; overflow: hidden; }
+  .ico.pic img { width: 100%; height: 100%; object-fit: cover; display: block; filter: grayscale(1); }
 
   .status { display: inline-flex; align-items: center; gap: 7px; padding: 5px 10px 5px 9px; border-radius: 999px;
     font-size: 11.5px; font-weight: 500; color: var(--mute); border: 1px solid var(--line); background: rgba(255,255,255,.03); }
   .status i { width: 7px; height: 7px; border-radius: 50%; background: #3a3a3a; }
   .status.wait i { animation: pulse 1.2s ease-in-out infinite; background: #777; }
   .status.up { color: #e6e6e6; }
-  .status.up i { background: #fff; box-shadow: 0 0 0 3px rgba(255,255,255,.12), 0 0 10px rgba(255,255,255,.6); }
+  .status.up i { background: #fff; box-shadow: 0 0 0 3px rgba(255,255,255,.12), 0 0 10px rgba(255,255,255,.6); animation: glow 2.8s ease-in-out infinite; }
+  @keyframes glow { 50% { box-shadow: 0 0 0 5px rgba(255,255,255,.05), 0 0 16px rgba(255,255,255,.85); } }
   .status.down { color: var(--down); }
   .status.down i { background: transparent; border: 1.5px solid #6b6b6b; }
   @keyframes pulse { 50% { opacity: .3; } }
@@ -194,7 +205,7 @@
       </div>
       <div>
         <h1>LumenHub</h1>
-        <div class="sub">Everything running on the server, in one place.</div>
+        <div class="sub"><b id="greet">Hey, Mihai</b> · everything running on the server, in one place.</div>
       </div>
     </div>
     <div class="meta"><div id="clock">--:--</div><div id="date"></div></div>
@@ -244,22 +255,23 @@
   };
   const ARROW = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg>';
 
-  // Add new sites here: { name, desc, url, icon (a key of ICONS), group: 'apps' | 'services', link: true/false }
+  // Add new sites here: { name, desc, url, icon (a key of ICONS), img (optional picture), group: 'apps' | 'services', link: true/false }
   const SITES = [
-    { name: 'Lumen',        desc: 'Music player for browser and phone',  url: 'https://lumen.2-28-43-112.sslip.io/',    icon: 'music',  group: 'apps' },
-    { name: 'Trace',        desc: 'Camera tracing for drawing',          url: 'https://trace.2-28-43-112.sslip.io/',    icon: 'pen',    group: 'apps' },
-    { name: 'LumenBot',     desc: 'LoL & Valorant Discord tracker',      url: 'https://lumenbot.2-28-43-112.sslip.io/', icon: 'bot',    group: 'apps' },
+    { name: 'Lumen',        desc: 'Music player for browser and phone',  url: 'https://lumen.2-28-43-112.sslip.io/',    icon: 'music',  img: 'https://raw.githubusercontent.com/fumesmoker/fumesmoker/HEAD/assets/lumen.png',    group: 'apps' },
+    { name: 'Trace',        desc: 'Camera tracing for drawing',          url: 'https://trace.2-28-43-112.sslip.io/',    icon: 'pen',    img: 'https://raw.githubusercontent.com/fumesmoker/fumesmoker/HEAD/assets/trace.png',    group: 'apps' },
+    { name: 'LumenBot',     desc: 'LoL & Valorant Discord tracker',      url: 'https://lumenbot.2-28-43-112.sslip.io/', icon: 'bot',    img: 'https://raw.githubusercontent.com/fumesmoker/fumesmoker/HEAD/assets/lumenbot.png', group: 'apps' },
     { name: 'Lumen Server', desc: 'Accounts, friends, listen-along API', url: 'https://2-28-43-112.sslip.io/',          icon: 'server', group: 'services', link: false },
   ];
 
   const svg = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
   const tiles = [];
-  for (const s of SITES) {
+  SITES.forEach((s, i) => {
     const el = document.createElement(s.link === false ? 'div' : 'a');
     el.className = 'tile';
+    el.style.setProperty('--i', i);
     if (s.link !== false) el.href = s.url;
     el.innerHTML = `
-      <div class="top"><div class="ico">${svg(ICONS[s.icon] || ICONS.server)}</div><span class="status wait"><i></i><span>Checking</span></span></div>
+      <div class="top">${s.img ? `<div class="ico pic"><img src="${s.img}" alt="" loading="lazy"></div>` : `<div class="ico">${svg(ICONS[s.icon] || ICONS.server)}</div>`}<span class="status wait"><i></i><span>Checking</span></span></div>
       <div><div class="name"></div><div class="desc"></div></div>
       <div class="foot"><span class="host"></span><span class="ms"></span>${s.link === false ? '' : `<span class="go">${ARROW}</span>`}</div>`;
     el.querySelector('.name').textContent = s.name;
@@ -272,7 +284,7 @@
     });
     document.getElementById(s.group).appendChild(el);
     tiles.push({ s, el });
-  }
+  });
 
   // Online check: any HTTP answer (even 404) means the server is up.
   async function check() {
@@ -344,7 +356,8 @@
 
   const clock = document.getElementById('clock'), date = document.getElementById('date');
   const tick = () => {
-    const d = new Date();
+    const d = new Date(), h = d.getHours();
+    document.getElementById('greet').textContent = (h < 5 ? 'Still up' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening') + ', Mihai';
     clock.textContent = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     date.textContent = d.toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long' });
   };

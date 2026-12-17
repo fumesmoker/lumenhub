@@ -189,7 +189,7 @@
     .tile { min-height: 0; }
     .bar { display: none; }
   }
-  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+  @media (prefers-reduced-motion: reduce) { a.tile:hover { transform: none; } }
 </style>
 </head>
 <body>
@@ -239,9 +239,10 @@
       Follow
     </a>
   </div>
-  <div class="gh-body"><div class="md" id="readme"><div class="gh-state">Loading profile…</div></div></div>
+  <div class="gh-body"><div class="md" id="readme"></div></div>
 </aside>
 </div>
+<script src="fx.js"></script>
 <script>
   // Line icons (24px grid, stroke).
   const ICONS = {
@@ -310,12 +311,15 @@
   if (!location.host.endsWith('sslip.io')) document.getElementById('note').textContent = 'Live status of my projects. Checked from your browser.';
   check();
   setInterval(check, 60000);
-  document.getElementById('recheck').onclick = check;
+  const recheck = document.getElementById('recheck');
+  recheck.onclick = () => FX.progress(recheck, check());
 
   // ---- GitHub profile README, rendered by GitHub, restyled here. Cached for 10 minutes. ----
   const GH_USER = 'fumesmoker';
   async function loadReadme() {
     const box = document.getElementById('readme');
+    let first = true;
+    box.replaceChildren(FX.skeleton(9));
     const KEY = 'lumenhub.readme';
     let cached = null;
     try { cached = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch {}
@@ -346,10 +350,12 @@
       });
       // An image floated left, then its heading: clear the float after the next paragraph.
       root.querySelectorAll('br[clear]').forEach((n) => { const d = doc.createElement('div'); d.className = 'clear'; d.setAttribute('clear', ''); n.replaceWith(d); });
-      box.replaceChildren(...[...root.childNodes].map((n) => document.importNode(n, true)));
+      const nodes = [...root.childNodes].map((n) => document.importNode(n, true));
+      if (first) { first = false; FX.handoff(box, nodes); } else box.replaceChildren(...nodes);
     }
   }
   loadReadme();
+  FX.init({ magnetic: '.gh-btn', tilt: 'a.tile', skeleton: '.ico.pic img, .gh-av, .md img' });
 
   const clock = document.getElementById('clock'), date = document.getElementById('date');
   const tick = () => {

@@ -33,7 +33,7 @@
   body::after { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .05;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
 
-  .layout { max-width: 1360px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) 470px; gap: 40px; align-items: start; }
+  .layout { max-width: 1560px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; align-items: start; }
   main { min-width: 0; }
   .layout .grid { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
 
@@ -89,6 +89,43 @@
   .md p:has(> strong:only-child > a:only-child) a, .md p > strong:only-child > a:only-child { display: inline-flex; align-items: center; margin-top: 2px; padding: 7px 12px; border-radius: 9px; font-size: 13px;
     background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); transition: background .15s, border-color .15s; }
   .md p > strong:only-child > a:only-child:hover { background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.25); }
+
+  /* Two-sided README: the intro on top, then one card per project, everything centred. */
+  .md { text-align: center; }
+  .md-intro { max-width: 620px; margin: 0 auto 20px; }
+  .md-projects { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); gap: 14px; }
+  .md-card { padding: 20px 18px 18px; border-radius: 16px; border: 1px solid var(--line); text-align: center;
+    background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.012)), rgba(8,8,8,.6);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.06); transition: border-color .2s, transform .2s; }
+  .md-card:hover { border-color: var(--line-hi); transform: translateY(-2px); }
+  .md-card > :first-child { margin-top: 0; }
+  .md-card > :last-child { margin-bottom: 0; }
+  .md .md-card img[align="left"], .md .md-intro img[align="left"] { float: none; display: block; margin: 0 auto 12px; }
+  .md-card h1, .md-card h2, .md-card h3, .md-card h4 { margin-top: 4px; }
+  .md ul, .md ol { list-style-position: inside; padding-left: 0; }
+  .md-card hr { display: none; }
+  .md-foot { margin-top: 16px; color: #8b8b8b; font-size: 12.5px; }
+  .md-foot p { margin: 0 0 4px; }
+  .md-card { display: flex; flex-direction: column; align-items: center; }
+  .md-card > p:last-of-type { margin-top: auto; }
+  .md-card .md-more { display: none; }
+  .md-card .md-tag { color: #a9a9a9; font-size: 13.5px; }
+  .md-actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: auto; padding-top: 6px; }
+  .md-actions p { margin: 0; }
+  .md-morebtn { padding: 7px 12px; border-radius: 9px; font: 600 13px inherit; font-family: inherit; color: #d8d8d8; cursor: pointer;
+    background: transparent; border: 1px solid rgba(255,255,255,.12); transition: background .15s, border-color .15s; }
+  .md-morebtn:hover { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.25); color: #fff; }
+  /* "More" opens the full write-up over the page, so nothing on LumenHub has to scroll. */
+  dialog.md-pop { width: min(560px, calc(100vw - 32px)); max-height: calc(100vh - 40px); padding: 26px 26px 22px; border-radius: 20px;
+    color: var(--fg); border: 1px solid var(--line-hi); background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.015)), #0b0b0b;
+    box-shadow: 0 40px 90px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.08); overflow: hidden; }
+  dialog.md-pop::backdrop { background: rgba(0,0,0,.6); backdrop-filter: blur(6px); }
+  dialog.md-pop .md { font-size: 14px; }
+  dialog.md-pop .md img[align="left"] { float: none; display: block; margin: 0 auto 12px; }
+  dialog.md-pop .md-x { position: absolute; top: 12px; right: 12px; width: 32px; height: 32px; border-radius: 10px; cursor: pointer;
+    color: #bbb; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.12); font-size: 16px; line-height: 1; }
+  dialog.md-pop .md-x:hover { color: #fff; background: rgba(255,255,255,.1); }
+  @media (prefers-reduced-motion: reduce) { .md-card, .md-card:hover { transition: none; transform: none; } }
 
   @media (max-width: 1100px) {
     .layout { grid-template-columns: 1fr; }
@@ -350,9 +387,57 @@
       });
       // An image floated left, then its heading: clear the float after the next paragraph.
       root.querySelectorAll('br[clear]').forEach((n) => { const d = doc.createElement('div'); d.className = 'clear'; d.setAttribute('clear', ''); n.replaceWith(d); });
-      const nodes = [...root.childNodes].map((n) => document.importNode(n, true));
+      // Split the README at its dividers: the first part is the intro, every later part a project card.
+      const parts = [[]];
+      [...root.childNodes].forEach((n) => { if (n.nodeName === 'HR') parts.push([]); else parts[parts.length - 1].push(document.importNode(n, true)); });
+      const filled = parts.filter((p) => p.some((n) => n.nodeType === 1 || n.textContent.trim()));
+      const wrap = (cls, kids) => { const d = document.createElement('div'); d.className = cls; d.append(...kids); return d; };
+      const nodes = filled.length > 1
+        ? (() => {
+            const heading = (p) => p.some((n) => n.nodeType === 1 && (/^H[1-6]$/.test(n.tagName) || n.classList.contains('markdown-heading')));
+            const projects = filled.slice(1).filter(heading), other = filled.slice(1).filter((p) => !heading(p));
+            return [wrap('md-intro', filled[0]), wrap('md-projects', projects.map((p) => compactCard(wrap('md-card', p)))),
+              ...other.map((p) => wrap('md-foot', p))];
+          })()
+        : (filled[0] || []);
       if (first) { first = false; FX.handoff(box, nodes); } else box.replaceChildren(...nodes);
     }
+  }
+  // A project card keeps its icon, name, one-line summary and link; the rest opens with "More".
+  function compactCard(card) {
+    const els = [...card.children];
+    const hi = els.findIndex((e) => /^H[1-6]$/.test(e.tagName) || e.classList.contains('markdown-heading'));
+    const tag = els.slice(hi + 1).find((e) => e.tagName === 'P');
+    const isLink = (e) => e.tagName === 'P' && !e.querySelector('img') && e.querySelector(':scope > strong:only-child > a:only-child, :scope > a:only-child')
+      && e.textContent.trim().length > 0 && e.textContent.trim().length < 60;
+    const link = [...els].reverse().find(isLink);
+    const keep = new Set([...els.slice(0, hi + 1), tag, link].filter(Boolean));
+    const rest = els.filter((e) => !keep.has(e) && !e.classList.contains('clear'));
+    if (tag) tag.classList.add('md-tag');
+    const actions = document.createElement('div'); actions.className = 'md-actions';
+    if (link) actions.append(link);
+    if (rest.length) {
+      const more = document.createElement('div'); more.className = 'md-more'; more.append(...rest);
+      card.append(more);
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'md-morebtn'; b.textContent = 'More';
+      b.onclick = () => openMore(card);
+      actions.append(b);
+    }
+    card.append(actions);
+    return card;
+  }
+  function openMore(card) {
+    const d = document.createElement('dialog'); d.className = 'md-pop';
+    const body = document.createElement('div'); body.className = 'md';
+    const kids = [...card.children].filter((e) => !e.classList.contains('md-actions') && !e.classList.contains('md-more'));
+    body.append(...kids.map((e) => e.cloneNode(true)), ...[...card.querySelector('.md-more').children].map((e) => e.cloneNode(true)));
+    const link = card.querySelector('.md-actions p'); if (link) body.append(link.cloneNode(true));
+    const x = document.createElement('button'); x.type = 'button'; x.className = 'md-x'; x.setAttribute('aria-label', 'Close'); x.textContent = '✕';
+    x.onclick = () => d.close();
+    d.append(x, body); document.body.append(d);
+    d.addEventListener('close', () => d.remove());
+    d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
+    d.showModal();
   }
   loadReadme();
   FX.init({ magnetic: '.gh-btn', tilt: 'a.tile', skeleton: '.ico.pic img, .gh-av, .md img' });
